@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Lemonade · SI 500 — AI Discovery &amp; MCP Research Portal</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              light: '#ffffff',
+              dark: '#0f1623',
+            },
+            canvas: {
+              light: '#f8fafc',
+              dark: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .bg-grid-pattern {
+      background-size: 32px 32px;
+      background-image: linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    }
+    .dark .bg-grid-pattern {
+      background-image: linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide { animation: fadeSlideUp 0.25s ease-out forwards; }
+    input[type="range"] { accent-color: #6366f1; }
+  </style>
+</head>
+<body class="bg-canvas-light text-slate-900 dark:bg-canvas-dark dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300">
+
+  <!-- 1. STICKY HEADER & NAVIGATION -->
+  <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 dark:bg-canvas-dark/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand -->
+        <a href="#problem" class="flex items-center gap-2.5 group">
+          <div class="w-8 h-8 rounded-lg bg-amber-400 dark:bg-amber-500 text-slate-950 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-sm font-semibold tracking-tight leading-none">Team Lemonade · SI 500</span>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">AI Discovery &amp; MCP Research Portal</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden lg:flex items-center gap-1">
+          <a href="#problem" class="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors">Problem</a>
+          <a href="#methods-audit" class="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors">Methods &amp; Audit</a>
+          <a href="#interviews" class="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors">Interviews</a>
+          <a href="#user-test" class="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors">User Test Flow</a>
+          <a href="#affinity-wall" class="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors">Affinity Wall</a>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle" aria-label="Toggle Light/Dark Mode" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+
+          <button onclick="openModal('note-modal')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm">
+            <i data-lucide="plus" class="w-3.5 h-3.5 text-amber-500"></i>
+            Log Affinity Note
+          </button>
+
+          <button onclick="openModal('export-modal')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-500 transition-colors shadow-sm">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export Brief</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- 2. HERO & PROBLEM STATEMENT (TWO-SIDED VISIBILITY GAP) -->
+    <section id="problem" class="relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 bg-grid-pattern">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <!-- Badge & Title -->
+        <div class="max-w-4xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-mono font-medium mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+            SI 500 Research Synthesis · Partner Context: Microsoft Fabric
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+            Closing the Two-Sided Visibility Gap in AI-Driven Software Discovery
+          </h1>
+
+          <p class="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
+            There is currently a two-sided visibility gap in which users lack clarity on the criteria agents use to evaluate and recommend services, while service providers lack insight into how their products are assessed and prioritized.
+          </p>
+
+          <!-- External Resource Links -->
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href="https://www.figma.com/board/EkHRJ82pBC8rV2ULemxNLt/SI-500-Affinity-Wall-Template?node-id=2018-970&t=R9TgqRi6cEJ469KN-1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium hover:opacity-90 transition-opacity shadow-sm">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              Open Figma Affinity Wall
+              <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-70"></i>
+            </a>
+            <a href="https://0614peridot.github.io/test/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-surface-dark/90 text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm">
+              <i data-lucide="flask-conical" class="w-4 h-4 text-indigo-500"></i>
+              Launch User Test Prototype
+              <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-70"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Interactive Two-Sided Visibility Gap Diagram -->
+        <div class="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- User Side -->
+          <button onclick="focusGapSide('user')" id="gap-card-user" class="lg:col-span-5 text-left p-6 rounded-2xl bg-white dark:bg-surface-dark border-2 border-indigo-500 shadow-sm transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <i data-lucide="user-search" class="w-4 h-4"></i> Side A · Software Users
+              </span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Evaluation Blindspot</span>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Lack Clarity on Agent Criteria</h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Users lack clarity on the criteria AI agents use to evaluate, rank, and recommend software services—making it hard to trust outputs without manual verification.
+            </p>
+          </button>
+
+          <!-- Center Bridge -->
+          <div class="lg:col-span-2 flex flex-col items-center justify-center py-2 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300/80 dark:border-amber-700/60 flex items-center justify-center text-amber-700 dark:text-amber-300 shadow-sm">
+              <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+            </div>
+            <span class="mt-2 text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Two-Sided<br/>Visibility Gap</span>
+          </div>
+
+          <!-- Service Provider Side -->
+          <button onclick="focusGapSide('provider')" id="gap-card-provider" class="lg:col-span-5 text-left p-6 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-600 shadow-sm transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                <i data-lucide="building-2" class="w-4 h-4"></i> Side B · Service Providers (e.g., Microsoft Fabric)
+              </span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300">Prioritization Blindspot</span>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Lack Insight into Product Assessment</h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Service providers lack insight into how their products are assessed and prioritized by AI agents—making it difficult to optimize AI-driven product discovery and growth.
+            </p>
+          </button>
+        </div>
+
+        <!-- Dynamic Gap Focus Note + Partner Check-in Context Callout -->
+        <div class="mt-4 p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/50 flex items-start gap-3">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+          <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <span class="font-mono font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 mr-1.5">Partner Check-In Context:</span>
+            <span id="gap-context-text">We initially focused only on the visibility gap, but revised our problem statement to focus on <strong>actionable evaluation criteria</strong>, as these are more controllable and actionable for providers like Microsoft Fabric.</span>
+          </div>
+        </div>
+
+        <!-- Highlighted How Might We Card -->
+        <div class="mt-6 p-6 sm:p-7 rounded-2xl bg-slate-900 dark:bg-indigo-950/70 text-white border border-slate-800 dark:border-indigo-800/70 shadow-md">
+          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-amber-300 mb-2">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            How Might We (Design Goal)
+          </div>
+          <p class="text-lg sm:text-xl font-medium leading-relaxed text-slate-50">
+            “How might we help users identify and apply relevant criteria when evaluating AI-generated software recommendations, while helping service providers understand these criteria to improve their visibility in AI-driven discovery?”
+          </p>
+        </div>
+
+        <!-- KPI Summary Strip (Exact Counts from Deck) -->
+        <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          <div class="p-4 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Data Methods</div>
+            <div class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">5</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mixed-methods synthesis</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">In-Depth Interviews</div>
+            <div class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">8</div>
+            <div class="text-xs text-teal-600 dark:text-teal-400 font-medium mt-0.5">Completed (4 Pros · 4 Students)</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Survey Responses</div>
+            <div class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">41–42</div>
+            <div class="text-xs text-amber-600 dark:text-amber-400 font-medium mt-0.5">Ongoing (Students &amp; Staff)</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">User Tests</div>
+            <div class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">4 / 8</div>
+            <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">Done (4 scheduled)</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">AI Audit Dimensions</div>
+            <div class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">5</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0–3 Rubric · 4 Evaluators</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DATA COLLECTION METHODS, SURVEY & INTERACTIVE AI AUDIT -->
+    <section id="methods-audit" class="py-16 sm:py-20 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+          <span class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Section 01 • Methodology &amp; Evaluation</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Data Collection Methods, Survey &amp; AI Audit</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
+            Five complementary research streams triangulating how users evaluate AI recommendations and how agents perform against structured audit criteria.
+          </p>
+        </div>
+
+        <!-- Section A: 5 Data Collection Method Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-10">
+          <div class="p-5 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <i data-lucide="mic" class="w-4 h-4 text-indigo-500"></i>
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">Completed · n=8</span>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Interviews</h3>
+              <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                In-depth interviews across professions &amp; students to uncover individual criteria for service evaluation.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-500"></i>
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Ongoing · n=41–42</span>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Survey</h3>
+              <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Broad patterns in AI usage, trust, and perceived ownership among students and employees.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <i data-lucide="shield-check" class="w-4 h-4 text-teal-500"></i>
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">Completed · 4 evals</span>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">AI Recommendation Audit</h3>
+              <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Team checklist evaluating AI-generated answers on trust, accuracy, time-to-value, and governance.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-rose-500"></i>
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">In Progress · 4/8</span>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">User Test</h3>
+              <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Observing real discovery &amp; evaluation behaviors, prompts, browsing, and MCP demo interaction.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <i data-lucide="book-open" class="w-4 h-4 text-slate-500"></i>
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">Completed</span>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Literature Review</h3>
+              <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Researching Context Graphs as a structural solution for agent-readable software information.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section B: Survey Highlights Card (n=41 responses) -->
+        <div class="mb-10 p-6 sm:p-7 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <span class="text-xs font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Survey Findings</span>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Broad AI Usage &amp; Trust Patterns</h3>
+            </div>
+            <span class="text-xs font-mono px-3 py-1 rounded-full bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 self-start sm:self-auto">
+              n = 41 Responses (Students &amp; Employees)
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white mb-1.5">
+                <i data-lucide="sunrise" class="w-4 h-4 text-indigo-500"></i>
+                Early-Stage Discovery
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Respondents mainly use AI in the early stage of making a decision to explore options and frame initial comparisons.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white mb-1.5">
+                <i data-lucide="search-check" class="w-4 h-4 text-teal-500"></i>
+                External Verification
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Users strongly prefer to double-check AI’s suggestions against external sources, official docs, and community reviews.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white mb-1.5">
+                <i data-lucide="lock" class="w-4 h-4 text-rose-500"></i>
+                Human Authority &amp; Privacy
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Users prefer to take the next step themselves and restrict the authority of AI execution due to privacy concerns.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section C: Interactive AI Recommendation Audit Evaluator -->
+        <div class="rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">Interactive Rubric · 0–3 Scale</span>
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">AI Recommendation Audit Evaluator</h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                Scoring scale: <span class="font-mono">0 = Fail</span> · <span class="font-mono">1 = Partially Met</span> · <span class="font-mono">2 = Mostly Met</span> · <span class="font-mono">3 = Fully Met</span>
+              </p>
+            </div>
+
+            <!-- Preset Switcher -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="applyAuditPreset('baseline')" id="preset-baseline" class="audit-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-all">
+                Baseline AI Chat
+              </button>
+              <button onclick="applyAuditPreset('rag')" id="preset-rag" class="audit-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-all">
+                RAG + Citations Agent
+              </button>
+              <button onclick="applyAuditPreset('mcp')" id="preset-mcp" class="audit-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 dark:bg-indigo-600 text-white shadow-sm transition-all">
+                MCP + Context Graph Ideal
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 items-center">
+            <!-- Left: Interactive Sliders -->
+            <div class="lg:col-span-6 space-y-5">
+              <div id="audit-sliders-container" class="space-y-4">
+                <!-- Rendered by JS -->
+              </div>
+
+              <!-- Overall Readiness Score Box -->
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall Audit Readiness</div>
+                  <div id="audit-readiness-label" class="text-sm font-semibold text-teal-600 dark:text-teal-400 mt-0.5">Fully Met · Agent-Ready</div>
+                </div>
+                <div class="text-right">
+                  <span id="audit-total-score" class="text-2xl font-bold font-mono text-slate-900 dark:text-white">14</span>
+                  <span class="text-xs font-mono text-slate-400">/ 15</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Chart.js Radar Chart -->
+            <div class="lg:col-span-6 flex items-center justify-center">
+              <div class="w-full max-w-md h-[310px] relative">
+                <canvas id="audit-radar-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Important Audit Review Criteria Cards -->
+          <div class="mt-8 pt-8 border-t border-slate-200/80 dark:border-slate-800">
+            <div class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+              4 Important Audit Review Criteria
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800">
+                <h4 class="text-sm font-semibold text-slate-900 dark:text-white mb-1.5">Personalization &amp; Relevance</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  How well recommendations align with the user’s background, skills, goals, and specific needs.
+                </p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800">
+                <h4 class="text-sm font-semibold text-slate-900 dark:text-white mb-1.5">Transparency &amp; Credibility</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Whether recommendations are supported by reliable sources, accessible links, and verifiable evidence.
+                </p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800">
+                <h4 class="text-sm font-semibold text-slate-900 dark:text-white mb-1.5">Reasoning &amp; Justification</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  How clearly the agent explains its ranking criteria and why certain options are recommended over others.
+                </p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800">
+                <h4 class="text-sm font-semibold text-slate-900 dark:text-white mb-1.5">Context Retention &amp; Interaction</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  How consistently the agent maintains user context, responds to changing needs, and supports refinement through follow-up interactions.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTERVIEWEES & STAKEHOLDER PERSONAS EXPLORER -->
+    <section id="interviews" class="py-16 sm:py-20 bg-slate-50/60 dark:bg-slate-900/30 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">Section 02 • Qualitative Interviews (n = 8)</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Interviewees &amp; Stakeholder Personas</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
+              Synthesizing perspectives from 4 domain experts and 4 student users across enterprise AI, marketing, solutions engineering, and UMSI academia.
+            </p>
+          </div>
+
+          <!-- View Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 self-start md:self-auto">
+            <button id="btn-interview-cards" onclick="setInterviewView('cards')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-surface-dark text-slate-900 dark:text-white shadow-sm transition-all">
+              Profile Explorer
+            </button>
+            <button id="btn-interview-matrix" onclick="setInterviewView('matrix')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+              Comparison Matrix
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div id="interview-filter-bar" class="flex flex-wrap items-center gap-2 mb-6">
+          <button onclick="setInterviewFilter('all')" data-filter="all" class="interview-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-white dark:bg-indigo-600 shadow-sm">
+            All Profiles (5)
+          </button>
+          <button onclick="setInterviewFilter('pro')" data-filter="pro" class="interview-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-surface-dark text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300">
+            Professional Experts (4)
+          </button>
+          <button onclick="setInterviewFilter('student')" data-filter="student" class="interview-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-surface-dark text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300">
+            Student Users (1 Cohort · n=4)
+          </button>
+        </div>
+
+        <!-- Card Explorer View -->
+        <div id="interview-cards-view">
+          <div id="interview-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
+            <!-- Rendered by JS -->
+          </div>
+          <div id="interview-spotlight" class="rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Comparison Matrix View -->
+        <div id="interview-matrix-view" class="hidden animate-fade-slide">
+          <div class="rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th class="py-4 px-5 w-44">Stakeholder</th>
+                    <th class="py-4 px-5">Perspective</th>
+                    <th class="py-4 px-5">Core Focus</th>
+                    <th class="py-4 px-5">Key Topics Covered</th>
+                  </tr>
+                </thead>
+                <tbody id="interview-matrix-body" class="divide-y divide-slate-200/80 dark:divide-slate-800/80 text-sm">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. USER TEST FLOW MAP (INTERACTIVE 6-STAGE JOURNEY) -->
+    <section id="user-test" class="py-16 sm:py-20 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Section 03 • Observational Protocol</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">User Test Flow Map</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
+              Click each stage of the 6-step user testing pipeline to inspect what researchers observe across browsing behavior, evaluation criteria, and trustworthiness.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-mono font-medium">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              4 of 8 sessions completed, 4 scheduled
+            </span>
+            <a href="https://0614peridot.github.io/test/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-surface-dark text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+              Open Test Prototype
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- 6-Stage Horizontal Pipeline -->
+        <div id="usertest-stepper" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Stage Observation Detail Panel -->
+        <div id="usertest-detail" class="rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. INTERACTIVE AFFINITY WALL EXPLORER (4-TIER HIERARCHY) -->
+    <section id="affinity-wall" class="py-16 sm:py-20 bg-slate-50/60 dark:bg-slate-900/30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Section 04 • Synthesis Hierarchy</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Interactive Affinity Wall Explorer</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
+              Navigate Team Lemonade’s 4-tier affinity synthesis—from raw yellow data bank notes up to pink meta-meta key themes.
+            </p>
+          </div>
+          <button onclick="openModal('note-modal')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-semibold shadow-sm transition-colors self-start md:self-auto">
+            <i data-lucide="sticky-note" class="w-4 h-4"></i>
+            + Log Affinity Note
+          </button>
+        </div>
+
+        <!-- 4-Tier Level Tabs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+          <button onclick="setAffinityLevel(4)" id="tab-level-4" class="affinity-tab text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 transition-all shadow-sm">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">Level 4 · Pink</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white">Key Themes &amp; Ideas</div>
+            <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">4 Meta-Meta Pillars</div>
+          </button>
+
+          <button onclick="setAffinityLevel(3)" id="tab-level-3" class="affinity-tab text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-dark hover:border-emerald-400 transition-all">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Level 3 · Green</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white">Meta Clusters</div>
+            <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">7 Emerging Themes</div>
+          </button>
+
+          <button onclick="setAffinityLevel(2)" id="tab-level-2" class="affinity-tab text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-dark hover:border-sky-400 transition-all">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Level 2 · Blue</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white">Cluster Level Two</div>
+            <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Core Inferences</div>
+          </button>
+
+          <button onclick="setAffinityLevel(1)" id="tab-level-1" class="affinity-tab text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-dark hover:border-amber-400 transition-all">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">Level 1 · Yellow</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white">Research &amp; Data Bank</div>
+            <div id="databank-count-label" class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">12 Raw Notes</div>
+          </button>
+        </div>
+
+        <!-- LEVEL 4 PANEL: KEY THEMES & IDEAS (PINK/ROSE) -->
+        <div id="affinity-panel-4" class="affinity-panel animate-fade-slide">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-6 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/70 shadow-sm">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">Pillar 01 · Evidence &amp; Trust</span>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-2 leading-snug">
+                “Concise comparisons clarify options, and relevant evidence builds trust in AI.”
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                Synthesizes positively received AI behaviors: structured side-by-side trade-offs backed by accessible, verifiable sources.
+              </p>
+            </div>
+            <div class="p-6 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/70 shadow-sm">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">Pillar 02 · Human Agency</span>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-2 leading-snug">
+                “Users value guidance, workflow fit, and control over key actions.”
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                Users welcome AI guidance during early discovery but prefer retaining final decision and execution authority due to privacy concerns.
+              </p>
+            </div>
+            <div class="p-6 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/70 shadow-sm">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">Pillar 03 · Evaluation Criteria</span>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-2 leading-snug">
+                “Users compare product fit, cost, and time to value before making a decision.”
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                Common evaluation criteria across professionals and students center on practical task fit, pricing transparency, and onboarding speed.
+              </p>
+            </div>
+            <div class="p-6 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/70 shadow-sm">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">Pillar 04 · Data Structuring</span>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-2 leading-snug">
+                “Concrete use cases help AI identify products that fit users’ needs.”
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                Providers must structure concrete, machine-readable use cases (via MCP &amp; Context Graphs) so agents accurately match products to user intent.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL 3 PANEL: META CLUSTERS (GREEN) -->
+        <div id="affinity-panel-3" class="affinity-panel hidden animate-fade-slide space-y-6">
+          <!-- Two Primary Solution Directions -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-6 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/35 border-2 border-emerald-400/80 dark:border-emerald-700/70 shadow-sm">
+              <div class="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-2">
+                <i data-lucide="compass" class="w-4 h-4"></i> Primary Solution Direction A · User Side
+              </div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Value Determination Framework</h3>
+              <p class="mt-2 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                How users determine value based on <strong>cost</strong>, <strong>time to value</strong>, and <strong>ease of integration</strong>—enabling structured comparison before committing to a tool.
+              </p>
+            </div>
+            <div class="p-6 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/35 border-2 border-emerald-400/80 dark:border-emerald-700/70 shadow-sm">
+              <div class="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-2">
+                <i data-lucide="network" class="w-4 h-4"></i> Primary Solution Direction B · Provider Side
+              </div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Agent-Ready Information Architecture</h3>
+              <p class="mt-2 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                How providers should structure information about their software in anticipation of agent engagement—leveraging <strong>Context Graphs</strong> and <strong>Model Context Protocol (MCP)</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- 7 Emerging Meta Clusters -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-emerald-200 dark:border-emerald-900/70">
+              <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase">Meta 01</span>
+              <h4 class="text-sm font-semibold mt-1">Cost, Time-to-Value &amp; Integration Fit</h4>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-emerald-200 dark:border-emerald-900/70">
+              <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase">Meta 02</span>
+              <h4 class="text-sm font-semibold mt-1">Structuring Docs for Agent Engagement</h4>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-emerald-200 dark:border-emerald-900/70">
+              <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase">Meta 03</span>
+              <h4 class="text-sm font-semibold mt-1">Transparent Reasoning &amp; Ranking Evidence</h4>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-emerald-200 dark:border-emerald-900/70">
+              <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase">Meta 04</span>
+              <h4 class="text-sm font-semibold mt-1">Human-in-the-Loop Privacy &amp; Control</h4>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-emerald-200 dark:border-emerald-900/70">
+              <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase">Meta 05</span>
+              <h4 class="text-sm font-semibold mt-1">Generative Engine Optimization (GEO)</h4>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-emerald-200 dark:border-emerald-900/70">
+              <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase">Meta 06</span>
+              <h4 class="text-sm font-semibold mt-1">Bridging User Profile vs. True Intent</h4>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-emerald-200 dark:border-emerald-900/70">
+              <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase">Meta 07</span>
+              <h4 class="text-sm font-semibold mt-1">External Verification &amp; Community Proof</h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL 2 PANEL: CLUSTER LEVEL TWO (BLUE) -->
+        <div id="affinity-panel-2" class="affinity-panel hidden animate-fade-slide">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-6 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 shadow-sm">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Blue Inference 01</span>
+              <p class="mt-2 text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                “AI can identify user profile, but this doesn’t mean they know their intent or needs.”
+              </p>
+              <p class="mt-3 text-xs text-slate-600 dark:text-slate-400">
+                Demographic or role matching alone fails to capture task-specific constraints without iterative context refinement.
+              </p>
+            </div>
+            <div class="p-6 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 shadow-sm">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Blue Inference 02</span>
+              <p class="mt-2 text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                “The inability to correctly assess AI recommendation mechanisms will have a certain negative impact on the use of AI.”
+              </p>
+              <p class="mt-3 text-xs text-slate-600 dark:text-slate-400">
+                When ranking logic is opaque, users hesitate to rely on AI recommendations beyond initial brainstorming.
+              </p>
+            </div>
+            <div class="p-6 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 shadow-sm">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Blue Inference 03</span>
+              <p class="mt-2 text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                “Users judge quality by how well a tool performs their specific task, weighing output quality against cost, effort, and required manual editing.”
+              </p>
+              <p class="mt-3 text-xs text-slate-600 dark:text-slate-400">
+                Practical task execution outweighs marketing claims; hidden manual cleanup effort rapidly erodes perceived value.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL 1 PANEL: RESEARCH & DATA BANK (YELLOW NOTES) -->
+        <div id="affinity-panel-1" class="affinity-panel hidden animate-fade-slide">
+          <!-- Search & Source Filter Bar -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-sm mb-6 flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="note-search" type="text" placeholder="Search affinity notes by keyword or theme..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50" />
+            </div>
+            <select id="note-source-filter" class="px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+              <option value="all">All Sources</option>
+              <option value="Interview">Interview</option>
+              <option value="Survey">Survey</option>
+              <option value="AI Audit">AI Audit</option>
+              <option value="User Test">User Test</option>
+              <option value="Literature Review">Literature Review</option>
+            </select>
+          </div>
+
+          <!-- Yellow Sticky Notes Grid -->
+          <div id="databank-notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-canvas-dark py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-700 dark:text-slate-300">Team Lemonade · SI 500</span>
+        <span>•</span>
+        <span class="font-mono">Affinity Wall Research Portal</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://www.figma.com/board/EkHRJ82pBC8rV2ULemxNLt/SI-500-Affinity-Wall-Template?node-id=2018-970&t=R9TgqRi6cEJ469KN-1" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white transition-colors">Figma Board</a>
+        <a href="https://0614peridot.github.io/test/" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white transition-colors">User Test Prototype</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: + LOG AFFINITY NOTE -->
+  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-slide">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sticky-note" class="w-4 h-4 text-amber-500"></i>
+          <h3 class="text-base font-semibold">Log New Affinity Note</h3>
+        </div>
+        <button onclick="closeModal('note-modal')" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="affinity-note-form" class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Source</label>
+            <select id="new-note-source" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+              <option value="Interview">Interview</option>
+              <option value="Survey">Survey</option>
+              <option value="AI Audit">AI Audit</option>
+              <option value="User Test">User Test</option>
+              <option value="Literature Review">Literature Review</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Cluster Level</label>
+            <select id="new-note-level" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+              <option value="Level 1 (Data Bank)">Level 1 · Yellow Data Bank</option>
+              <option value="Level 2 (Inference)">Level 2 · Blue Inference</option>
+              <option value="Level 3 (Meta Cluster)">Level 3 · Green Meta Cluster</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Related Theme</label>
+          <input id="new-note-theme" type="text" required placeholder="e.g. Verification, Time-to-Value, MCP Structuring" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400/50" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Affinity Note Text</label>
+          <textarea id="new-note-text" rows="3" required placeholder="Enter observation, quote, or synthesis note..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400/50"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('note-modal')" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 shadow-sm">Add to Affinity Wall</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EXPORT BRIEF -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-slide">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4 text-indigo-500"></i>
+          <h3 class="text-base font-semibold">Export Research Brief (Markdown)</h3>
+        </div>
+        <button onclick="closeModal('export-modal')" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Includes Team Lemonade’s full SI 500 synthesis, current AI Audit scores, and any newly logged affinity notes.</p>
+        <textarea id="export-markdown" readonly rows="13" class="w-full p-4 text-xs font-mono rounded-xl bg-slate-950 text-slate-200 border border-slate-800 focus:outline-none leading-relaxed"></textarea>
+        <div class="mt-4 flex flex-wrap justify-end gap-2">
+          <button onclick="closeModal('export-modal')" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Close</button>
+          <button onclick="copyExportBrief()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            Copy Markdown
+          </button>
+          <button onclick="downloadExportBrief()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl bg-slate-900 dark:bg-indigo-600 text-white hover:opacity-90 shadow-sm">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Download .md File
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-xl border border-slate-800 dark:border-slate-200">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 dark:text-teal-600"></i>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. RESEARCH DATA (STRICTLY GROUNDED IN TEAM LEMONADE'S SI 500 DECK)
+    // =========================================================================
+
+    const AUDIT_DIMENSIONS = [
+      { id: 'evidence', label: 'Recommendation Evidence', desc: 'Verifiable sources, accessible links, and supporting proof' },
+      { id: 'accuracy', label: 'Accuracy & Relevance', desc: 'Alignment with user background, skills, and task goals' },
+      { id: 'fairness', label: 'Independence & Fairness', desc: 'Unbiased ranking criteria and balanced option comparisons' },
+      { id: 'scrutability', label: 'Scrutability & User Control', desc: 'Clear reasoning and human authority over next actions' },
+      { id: 'governance', label: 'Enforcement & Governance', desc: 'Privacy boundaries, security, and execution guardrails' }
+    ];
+
+    const SCORE_LABELS = ['0 — Fail', '1 — Partially Met', '2 — Mostly Met', '3 — Fully Met'];
+
+    const AUDIT_PRESETS = {
+      baseline: [1, 2, 1, 1, 1],
+      rag: [2, 2, 2, 2, 1],
+      mcp: [3, 3, 2, 3, 3]
+    };
+
+    let currentAuditScores = [...AUDIT_PRESETS.mcp];
+    let auditRadarChart = null;
+
+    const INTERVIEWEES = [
+      {
+        id: 'justin',
+        name: 'Justin Cravalho',
+        initials: 'JC',
+        role: 'Subject Matter Expert',
+        category: 'pro',
+        perspective: 'Enterprise & AI Strategy',
+        badgeClasses: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300',
+        ringClasses: 'ring-indigo-500 border-indigo-500',
+        focus: 'With enterprise experience and AI expertise, Justin highlighted time to value, driving user engagement, and systems thinking.',
+        topics: [
+          'Personalization & Tool Selection',
+          'User Engagement & Agent-led Growth',
+          'Security, Concerns, and Verification'
+        ],
+        implications: 'Recommendations must foreground time-to-value and enterprise verification signals to accelerate adoption.'
+      },
+      {
+        id: 'raphael',
+        name: 'Raphael Aquino',
+        initials: 'RA',
+        role: 'Solutions Engineer',
+        category: 'pro',
+        perspective: 'Provider & Client Engagement',
+        badgeClasses: 'bg-teal-100 text-teal-700 dark:bg-teal-950/80 dark:text-teal-300',
+        ringClasses: 'ring-teal-500 border-teal-500',
+        focus: 'Produced key insights concerned with sales strategy, client engagement and needs, and the importance of continuity.',
+        topics: [
+          'AI Use Cases',
+          'Continuity and Personalization',
+          'Verification and Security Concerns'
+        ],
+        implications: 'Agents need persistent context continuity across discovery and evaluation to mirror effective solutions engineering.'
+      },
+      {
+        id: 'jodi',
+        name: 'Jodi Innerfield',
+        initials: 'JI',
+        role: 'Marketing Consultant',
+        category: 'pro',
+        perspective: 'GEO & Market Strategy',
+        badgeClasses: 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300',
+        ringClasses: 'ring-amber-500 border-amber-500',
+        focus: 'Discussed Generative Engine Optimization (GEO), how providers can target nontraditional AI users, and market shifts driven by agent-led growth.',
+        topics: [
+          'Prompt Probing & Workload Impact',
+          'Engine Optimization & Agent-led Growth',
+          'Security, Uncertainty, and Concerns'
+        ],
+        implications: 'Service providers must adapt marketing and documentation for Generative Engine Optimization (GEO) as agents mediate discovery.'
+      },
+      {
+        id: 'michael',
+        name: 'Michael Hess',
+        initials: 'MH',
+        role: 'UMSI Professor',
+        category: 'pro',
+        perspective: 'MCP & Information Architecture',
+        badgeClasses: 'bg-purple-100 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300',
+        ringClasses: 'ring-purple-500 border-purple-500',
+        focus: 'Explained how service and software providers structure information for human vs. agent users, and how models are affected by internal vs. user-provided instructions.',
+        topics: [
+          'Model Context Protocol (MCP)',
+          'Lack of User Intent Visibility',
+          'Information Accessibility'
+        ],
+        implications: 'Providers must design dual-accessible documentation—human-readable pages paired with structured MCP/Context Graph endpoints.'
+      },
+      {
+        id: 'students',
+        name: 'Student User Cohort',
+        initials: 'S4',
+        role: '1 PhD · 2 2nd-Yr Master’s · 1 1st-Yr Master’s',
+        category: 'student',
+        perspective: 'End-User Software Discovery',
+        badgeClasses: 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300',
+        ringClasses: 'ring-rose-500 border-rose-500',
+        focus: 'Investigated how students with different education levels and usage patterns navigate product discovery, employ AI tools during evaluation, and what optimizations they need.',
+        topics: [
+          'Navigating Product Discovery',
+          'Employing AI Tools During Evaluation',
+          'Optimizing Tools for Software Recommendations'
+        ],
+        implications: 'Users rely on AI for early framing but cross-check external sources and judge tools by concrete task performance vs. manual effort.'
+      }
+    ];
+
+    const USERTEST_STAGES = [
+      {
+        step: '01',
+        title: 'AI Chat',
+        icon: 'message-square',
+        browsing: 'Participants open an AI chat interface as their starting point to frame the software discovery task.',
+        criteria: 'Users look for quick orientation, category overview, and whether the agent understands their baseline goal.',
+        trust: 'Initial trust is tentative; participants treat AI chat as an early brainstorming aid rather than a final authority.'
+      },
+      {
+        step: '02',
+        title: 'Prompt',
+        icon: 'terminal',
+        browsing: 'Researchers observe how participants craft prompts, iterate follow-ups, and decide what personal or task context to share.',
+        criteria: 'Users test whether adding concrete use cases improves recommendation relevance and ranking explanations.',
+        trust: 'Privacy boundaries surface here—users hesitate to share sensitive workflows or grant broad execution authority.'
+      },
+      {
+        step: '03',
+        title: 'Website',
+        icon: 'globe',
+        browsing: 'Participants click out from AI suggestions to official product websites to verify pricing, features, and integration fit.',
+        criteria: 'Users compare product fit, cost, and time-to-value directly against what the AI claimed.',
+        trust: 'Accessible links and alignment between AI summaries and official websites strongly boost credibility.'
+      },
+      {
+        step: '04',
+        title: 'Community Visit',
+        icon: 'users',
+        browsing: 'Participants seek out peer discussions, forums, and independent reviews to double-check AI recommendations.',
+        criteria: 'Looking for real-world caveats, hidden manual editing effort, and unbiased trade-offs.',
+        trust: 'External human verification remains a critical trust anchor before committing to a tool.'
+      },
+      {
+        step: '05',
+        title: 'Demo with MCP',
+        icon: 'cpu',
+        browsing: 'Participants interact with the MCP-enabled prototype to experience structured, agent-readable product context.',
+        criteria: 'Evaluating how clearly MCP-backed responses surface relevant evidence, concise comparisons, and workflow fit.',
+        trust: 'Transparent reasoning and structured, verifiable product data reduce uncertainty and improve confidence.'
+      },
+      {
+        step: '06',
+        title: 'Interview',
+        icon: 'mic',
+        browsing: 'Post-task debrief capturing reflections on the full discovery journey and prototype interactions.',
+        criteria: 'Participants articulate their top decision criteria: task performance, cost, time-to-value, and control.',
+        trust: 'Confirms desire for AI guidance paired with human control over key actions.'
+      }
+    ];
+
+    let AFFINITY_NOTES = [
+      { id: 'N-01', source: 'Survey', level: 'Level 1 (Data Bank)', theme: 'Early Discovery', text: 'Survey respondents (n=41) mainly use AI in the early stage of making a software decision rather than for final execution.' },
+      { id: 'N-02', source: 'Survey', level: 'Level 1 (Data Bank)', theme: 'Verification', text: 'Both students and employees strongly prefer to double-check AI’s suggestions against external sources.' },
+      { id: 'N-03', source: 'Survey', level: 'Level 1 (Data Bank)', theme: 'Privacy & Control', text: 'Users prefer to take the next step themselves and restrict the authority of AI execution due to privacy concerns.' },
+      { id: 'N-04', source: 'Interview', level: 'Level 1 (Data Bank)', theme: 'Time to Value', text: 'Justin Cravalho (SME) emphasized time-to-value, driving user engagement, and systems thinking for enterprise AI adoption.' },
+      { id: 'N-05', source: 'Interview', level: 'Level 1 (Data Bank)', theme: 'Continuity', text: 'Raphael Aquino (Solutions Engineer) highlighted the importance of continuity, personalization, and addressing client security concerns.' },
+      { id: 'N-06', source: 'Interview', level: 'Level 1 (Data Bank)', theme: 'GEO & Growth', text: 'Jodi Innerfield (Marketing Consultant) noted market shifts toward Generative Engine Optimization (GEO) and targeting nontraditional AI users.' },
+      { id: 'N-07', source: 'Interview', level: 'Level 1 (Data Bank)', theme: 'MCP & Access', text: 'Prof. Michael Hess (UMSI) explained how providers must structure information differently for human vs. agent users via MCP.' },
+      { id: 'N-08', source: 'Interview', level: 'Level 1 (Data Bank)', theme: 'User Intent', text: 'Lack of user intent visibility: AI can identify a user’s profile, but that does not mean it understands their specific intent or needs.' },
+      { id: 'N-09', source: 'AI Audit', level: 'Level 1 (Data Bank)', theme: 'Audit Criteria', text: 'Four team evaluators audited AI recommendations across 5 dimensions (0–3 scale), finding reasoning justification and verifiable evidence critical.' },
+      { id: 'N-10', source: 'AI Audit', level: 'Level 1 (Data Bank)', theme: 'Context Retention', text: 'Consistent context retention and follow-up refinement separate useful recommendation agents from generic search.' },
+      { id: 'N-11', source: 'User Test', level: 'Level 1 (Data Bank)', theme: 'Browsing Flow', text: 'In 4/8 completed user tests, participants naturally moved from AI chat to official websites and community visits before trusting a tool.' },
+      { id: 'N-12', source: 'Literature Review', level: 'Level 1 (Data Bank)', theme: 'Context Graphs', text: 'Literature review identified Context Graphs as a promising structural solution for making software capabilities legible to AI agents.' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & INITIALIZATION
+    // =========================================================================
+
+    let activeInterviewId = 'justin';
+    let activeInterviewFilter = 'all';
+    let activeUserTestIdx = 4; // Highlight "Demo with MCP" by default
+    let activeAffinityLevel = 4;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderAuditSliders();
+      initAuditRadarChart();
+      updateAuditSummary();
+      renderInterviewSelector();
+      renderInterviewSpotlight();
+      renderInterviewMatrix();
+      renderUserTestStepper();
+      renderUserTestDetail();
+      renderDataBankNotes();
+
+      document.getElementById('note-search').addEventListener('input', renderDataBankNotes);
+      document.getElementById('note-source-filter').addEventListener('change', renderDataBankNotes);
+      document.getElementById('affinity-note-form').addEventListener('submit', handleAddAffinityNote);
+
+      lucide.createIcons();
+    });
+
+    // =========================================================================
+    // 3. THEME & HERO INTERACTION
+    // =========================================================================
+
+    function initTheme() {
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        updateRadarTheme();
+      });
+    }
+
+    function isDark() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    function focusGapSide(side) {
+      const userCard = document.getElementById('gap-card-user');
+      const providerCard = document.getElementById('gap-card-provider');
+      const contextText = document.getElementById('gap-context-text');
+
+      if (side === 'user') {
+        userCard.className = 'lg:col-span-5 text-left p-6 rounded-2xl bg-white dark:bg-surface-dark border-2 border-indigo-500 shadow-sm transition-all';
+        providerCard.className = 'lg:col-span-5 text-left p-6 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-600 shadow-sm transition-all';
+        contextText.innerHTML = '<strong>User Side Focus:</strong> Helping users identify and apply relevant evaluation criteria (fit, cost, time-to-value, evidence) when assessing AI-generated software recommendations.';
+      } else {
+        providerCard.className = 'lg:col-span-5 text-left p-6 rounded-2xl bg-white dark:bg-surface-dark border-2 border-teal-500 shadow-sm transition-all';
+        userCard.className = 'lg:col-span-5 text-left p-6 rounded-2xl bg-white dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 shadow-sm transition-all';
+        contextText.innerHTML = '<strong>Service Provider Focus (Microsoft Fabric):</strong> We revised our problem statement to focus on actionable evaluation criteria so providers can structure product data (via MCP &amp; Context Graphs) to improve AI-driven discovery.';
+      }
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE AI RECOMMENDATION AUDIT (RADAR CHART + SLIDERS)
+    // =========================================================================
+
+    function renderAuditSliders() {
+      const container = document.getElementById('audit-sliders-container');
+      container.innerHTML = AUDIT_DIMENSIONS.map((dim, idx) => `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">${idx + 1}. ${dim.label}</span>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${dim.desc}</p>
+            </div>
+            <span id="score-badge-${idx}" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 shrink-0">
+              ${SCORE_LABELS[currentAuditScores[idx]]}
+            </span>
+          </div>
+          <input type="range" min="0" max="3" step="1" value="${currentAuditScores[idx]}"
+            oninput="updateAuditScore(${idx}, this.value)"
+            id="slider-${idx}"
+            class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+        </div>
+      `).join('');
+    }
+
+    function updateAuditScore(idx, val) {
+      currentAuditScores[idx] = Number(val);
+      document.getElementById(`score-badge-${idx}`).textContent = SCORE_LABELS[currentAuditScores[idx]];
+      if (auditRadarChart) {
+        auditRadarChart.data.datasets[0].data = [...currentAuditScores];
+        auditRadarChart.update();
+      }
+      updateAuditSummary();
+    }
+
+    function applyAuditPreset(presetKey) {
+      currentAuditScores = [...AUDIT_PRESETS[presetKey]];
+      currentAuditScores.forEach((val, idx) => {
+        document.getElementById(`slider-${idx}`).value = val;
+        document.getElementById(`score-badge-${idx}`).textContent = SCORE_LABELS[val];
+      });
+      if (auditRadarChart) {
+        auditRadarChart.data.datasets[0].data = [...currentAuditScores];
+        auditRadarChart.update();
+      }
+      updateAuditSummary();
+
+      // Update active preset button styling
+      ['baseline', 'rag', 'mcp'].forEach(k => {
+        const btn = document.getElementById(`preset-${k}`);
+        if (k === presetKey) {
+          btn.className = 'audit-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 dark:bg-indigo-600 text-white shadow-sm transition-all';
+        } else {
+          btn.className = 'audit-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-all';
+        }
+      });
+    }
+
+    function updateAuditSummary() {
+      const total = currentAuditScores.reduce((a, b) => a + b, 0);
+      document.getElementById('audit-total-score').textContent = total;
+      const labelEl = document.getElementById('audit-readiness-label');
+      if (total >= 13) {
+        labelEl.textContent = 'Fully Met · High Trust & Agent-Ready';
+        labelEl.className = 'text-sm font-semibold text-teal-600 dark:text-teal-400 mt-0.5';
+      } else if (total >= 9) {
+        labelEl.textContent = 'Mostly Met · Moderate Visibility';
+        labelEl.className = 'text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5';
+      } else if (total >= 5) {
+        labelEl.textContent = 'Partially Met · Significant Visibility Gap';
+        labelEl.className = 'text-sm font-semibold text-amber-600 dark:text-amber-400 mt-0.5';
+      } else {
+        labelEl.textContent = 'Fail · Unverifiable Recommendations';
+        labelEl.className = 'text-sm font-semibold text-rose-600 dark:text-rose-400 mt-0.5';
+      }
+    }
+
+    function initAuditRadarChart() {
+      const dark = isDark();
+      const ctx = document.getElementById('audit-radar-chart').getContext('2d');
+      auditRadarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: [
+            'Evidence',
+            'Accuracy &\nRelevance',
+            'Independence &\nFairness',
+            'Scrutability &\nControl',
+            'Enforcement &\nGovernance'
+          ],
+          datasets: [{
+            label: 'Audit Score (0–3)',
+            data: [...currentAuditScores],
+            fill: true,
+            backgroundColor: 'rgba(99, 102, 241, 0.22)',
+            borderColor: '#6366f1',
+            pointBackgroundColor: '#6366f1',
+            pointBorderColor: dark ? '#0f1623' : '#ffffff',
+            pointHoverRadius: 6,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` Score: ${SCORE_LABELS[ctx.raw]}`
+              }
+            }
+          },
+          scales: {
+            r: {
+              min: 0,
+              max: 3,
+              ticks: {
+                stepSize: 1,
+                backdropColor: 'transparent',
+                color: dark ? '#94a3b8' : '#64748b',
+                font: { family: 'JetBrains Mono', size: 10 }
+              },
+              grid: { color: dark ? 'rgba(148,163,184,0.15)' : 'rgba(148,163,184,0.25)' },
+              angleLines: { color: dark ? 'rgba(148,163,184,0.15)' : 'rgba(148,163,184,0.25)' },
+              pointLabels: {
+                color: dark ? '#e2e8f0' : '#334155',
+                font: { family: 'Inter', size: 11, weight: '500' }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateRadarTheme() {
+      if (!auditRadarChart) return;
+      const dark = isDark();
+      auditRadarChart.options.scales.r.ticks.color = dark ? '#94a3b8' : '#64748b';
+      auditRadarChart.options.scales.r.grid.color = dark ? 'rgba(148,163,184,0.15)' : 'rgba(148,163,184,0.25)';
+      auditRadarChart.options.scales.r.angleLines.color = dark ? 'rgba(148,163,184,0.15)' : 'rgba(148,163,184,0.25)';
+      auditRadarChart.options.scales.r.pointLabels.color = dark ? '#e2e8f0' : '#334155';
+      auditRadarChart.data.datasets[0].pointBorderColor = dark ? '#0f1623' : '#ffffff';
+      auditRadarChart.update();
+    }
+
+    // =========================================================================
+    // 5. INTERVIEWEES & STAKEHOLDER PERSONAS
+    // =========================================================================
+
+    function setInterviewView(view) {
+      const cardsView = document.getElementById('interview-cards-view');
+      const matrixView = document.getElementById('interview-matrix-view');
+      const filterBar = document.getElementById('interview-filter-bar');
+      const btnCards = document.getElementById('btn-interview-cards');
+      const btnMatrix = document.getElementById('btn-interview-matrix');
+
+      if (view === 'cards') {
+        cardsView.classList.remove('hidden');
+        filterBar.classList.remove('hidden');
+        matrixView.classList.add('hidden');
+        btnCards.className = 'px-3.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-surface-dark text-slate-900 dark:text-white shadow-sm transition-all';
+        btnMatrix.className = 'px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+      } else {
+        cardsView.classList.add('hidden');
+        filterBar.classList.add('hidden');
+        matrixView.classList.remove('hidden');
+        btnMatrix.className = 'px-3.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-surface-dark text-slate-900 dark:text-white shadow-sm transition-all';
+        btnCards.className = 'px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+      }
+    }
+
+    function setInterviewFilter(filter) {
+      activeInterviewFilter = filter;
+      document.querySelectorAll('.interview-filter-pill').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'interview-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-white dark:bg-indigo-600 shadow-sm';
+        } else {
+          btn.className = 'interview-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-surface-dark text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300';
+        }
+      });
+
+      const filtered = INTERVIEWEES.filter(i => filter === 'all' || i.category === filter);
+      if (!filtered.some(i => i.id === activeInterviewId) && filtered.length > 0) {
+        activeInterviewId = filtered[0].id;
+      }
+      renderInterviewSelector();
+      renderInterviewSpotlight();
+      lucide.createIcons();
+    }
+
+    function selectInterviewee(id) {
+      activeInterviewId = id;
+      renderInterviewSelector();
+      renderInterviewSpotlight();
+      lucide.createIcons();
+    }
+
+    function renderInterviewSelector() {
+      const container = document.getElementById('interview-selector-grid');
+      const filtered = INTERVIEWEES.filter(i => activeInterviewFilter === 'all' || i.category === activeInterviewFilter);
+      container.innerHTML = filtered.map(p => {
+        const isActive = p.id === activeInterviewId;
+        return `
+          <button onclick="selectInterviewee('${p.id}')" class="text-left p-4 rounded-2xl bg-white dark:bg-surface-dark border transition-all ${
+            isActive ? `${p.ringClasses} ring-2 shadow-md -translate-y-0.5` : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm'
+          }">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-9 h-9 rounded-xl font-mono font-semibold text-xs flex items-center justify-center shrink-0 ${p.badgeClasses}">
+                ${p.initials}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate">${p.name}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${p.role}</div>
+              </div>
+            </div>
+            <span class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${p.perspective}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderInterviewSpotlight() {
+      const p = INTERVIEWEES.find(i => i.id === activeInterviewId);
+      document.getElementById('interview-spotlight').innerHTML = `
+        <div class="p-6 sm:p-8 animate-fade-slide">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl font-mono font-bold text-base flex items-center justify-center ${p.badgeClasses}">${p.initials}</div>
+              <div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">${p.name}</h3>
+                <div class="text-xs font-mono text-slate-500 dark:text-slate-400">${p.role}</div>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 self-start sm:self-auto">
+              Perspective: ${p.perspective}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 py-6">
+            <div class="lg:col-span-7 space-y-4">
+              <div>
+                <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Interview Focus</div>
+                <p class="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">${p.focus}</p>
+              </div>
+              <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/50">
+                <div class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">Design Implication</div>
+                <p class="text-sm text-slate-700 dark:text-slate-300">${p.implications}</p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 p-5 rounded-xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">Key Topics Covered</div>
+              <ul class="space-y-2.5">
+                ${p.topics.map(t => `
+                  <li class="flex items-center gap-2.5 text-sm font-medium text-slate-800 dark:text-slate-200">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-500 shrink-0"></i>
+                    <span>${t}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInterviewMatrix() {
+      document.getElementById('interview-matrix-body').innerHTML = INTERVIEWEES.map(p => `
+        <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+          <td class="py-4 px-5">
+            <div class="font-semibold text-slate-900 dark:text-white">${p.name}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">${p.role}</div>
+          </td>
+          <td class="py-4 px-5"><span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${p.perspective}</span></td>
+          <td class="py-4 px-5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md">${p.focus}</td>
+          <td class="py-4 px-5">
+            <div class="flex flex-wrap gap-1.5">
+              ${p.topics.map(t => `<span class="text-[11px] px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${t}</span>`).join('')}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. USER TEST FLOW MAP (6-STAGE PIPELINE)
+    // =========================================================================
+
+    function selectUserTestStage(idx) {
+      activeUserTestIdx = idx;
+      renderUserTestStepper();
+      renderUserTestDetail();
+      lucide.createIcons();
+    }
+
+    function renderUserTestStepper() {
+      document.getElementById('usertest-stepper').innerHTML = USERTEST_STAGES.map((s, idx) => {
+        const isActive = idx === activeUserTestIdx;
+        return `
+          <button onclick="selectUserTestStage(${idx})" class="text-left p-4 rounded-xl border transition-all ${
+            isActive
+              ? 'bg-slate-900 dark:bg-indigo-600 text-white border-slate-900 dark:border-indigo-500 shadow-md'
+              : 'bg-white dark:bg-surface-dark border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+          }">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono ${isActive ? 'text-slate-300 dark:text-indigo-200' : 'text-slate-400'}">STEP ${s.step}</span>
+              <i data-lucide="${s.icon}" class="w-4 h-4 ${isActive ? 'text-amber-300' : 'text-slate-400'}"></i>
+            </div>
+            <div class="text-sm font-semibold leading-snug">${s.title}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderUserTestDetail() {
+      const s = USERTEST_STAGES[activeUserTestIdx];
+      document.getElementById('usertest-detail').innerHTML = `
+        <div class="animate-fade-slide">
+          <div class="flex items-center gap-3 pb-5 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-slate-400">User Test Stage ${s.step} of 06</div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">${s.title}</h3>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-6">
+            <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Browsing Behavior
+              </div>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${s.browsing}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-2">
+                <i data-lucide="list-checks" class="w-3.5 h-3.5"></i> Evaluation Criteria
+              </div>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${s.criteria}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2">
+                <i data-lucide="shield" class="w-3.5 h-3.5"></i> Trustworthiness
+              </div>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${s.trust}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE AFFINITY WALL EXPLORER
+    // =========================================================================
+
+    function setAffinityLevel(level) {
+      activeAffinityLevel = level;
+      const styles = {
+        4: 'border-2 border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 shadow-sm',
+        3: 'border-2 border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 shadow-sm',
+        2: 'border-2 border-sky-500 bg-sky-50/80 dark:bg-sky-950/40 shadow-sm',
+        1: 'border-2 border-amber-400 bg-amber-50/80 dark:bg-amber-950/40 shadow-sm'
+      };
+
+      [4, 3, 2, 1].forEach(l => {
+        const tab = document.getElementById(`tab-level-${l}`);
+        const panel = document.getElementById(`affinity-panel-${l}`);
+        if (l === level) {
+          tab.className = `affinity-tab text-left p-4 rounded-xl transition-all ${styles[l]}`;
+          panel.classList.remove('hidden');
+        } else {
+          tab.className = 'affinity-tab text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-dark hover:border-slate-300 dark:hover:border-slate-700 transition-all';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderDataBankNotes() {
+      const search = document.getElementById('note-search').value.toLowerCase().trim();
+      const sourceFilter = document.getElementById('note-source-filter').value;
+      const grid = document.getElementById('databank-notes-grid');
+      document.getElementById('databank-count-label').textContent = `${AFFINITY_NOTES.length} Raw Notes`;
+
+      const filtered = AFFINITY_NOTES.filter(n => {
+        const matchSource = sourceFilter === 'all' || n.source === sourceFilter;
+        const matchSearch = !search ||
+          n.text.toLowerCase().includes(search) ||
+          n.theme.toLowerCase().includes(search) ||
+          n.source.toLowerCase().includes(search);
+        return matchSource && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl">No affinity notes match your current filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => `
+        <article class="p-5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/25 border border-amber-200/90 dark:border-amber-800/60 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-[11px] font-mono font-semibold text-amber-800 dark:text-amber-300">${n.id} · ${n.source}</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/80 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 border border-amber-200/70 dark:border-amber-800/50">${n.theme}</span>
+            </div>
+            <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${n.text}</p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-amber-200/60 dark:border-amber-800/40 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+            ${n.level}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. MODALS, LOGGING NOTES & EXPORT BRIEF (.MD DOWNLOAD + COPY)
+    // =========================================================================
+
+    function openModal(id) {
+      if (id === 'export-modal') populateExportMarkdown();
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function handleAddAffinityNote(e) {
+      e.preventDefault();
+      const source = document.getElementById('new-note-source').value;
+      const level = document.getElementById('new-note-level').value;
+      const theme = document.getElementById('new-note-theme').value.trim();
+      const text = document.getElementById('new-note-text').value.trim();
+
+      const nextId = `N-${String(AFFINITY_NOTES.length + 1).padStart(2, '0')}`;
+      AFFINITY_NOTES.unshift({ id: nextId, source, level, theme, text });
+
+      document.getElementById('affinity-note-form').reset();
+      closeModal('note-modal');
+      setAffinityLevel(1);
+      renderDataBankNotes();
+      showToast(`Affinity note ${nextId} added to Level 1 Data Bank`);
+    }
+
+    function populateExportMarkdown() {
+      const totalScore = currentAuditScores.reduce((a, b) => a + b, 0);
+      const md = `# Team Lemonade · SI 500 Research Brief
+**Project:** Closing the Two-Sided Visibility Gap in AI-Driven Software Discovery & MCP
+**Partner Context:** Microsoft Fabric
+
+## 1. Problem Statement & How Might We
+- **Two-Sided Visibility Gap:** Users lack clarity on the criteria agents use to evaluate and recommend services, while service providers lack insight into how their products are assessed and prioritized.
+- **How Might We:** How might we help users identify and apply relevant criteria when evaluating AI-generated software recommendations, while helping service providers understand these criteria to improve their visibility in AI-driven discovery?
+
+## 2. Research Methods & Counts
+- **Interviews:** Completed (n = 8: 4 Professional Experts, 4 Student Users)
+- **Survey:** Ongoing (n = 41–42 responses from students & employees)
+- **AI Recommendation Audit:** Completed (4 evaluators, 5 dimensions, 0–3 scale)
+- **User Test:** In Progress (4/8 done; Flow: AI Chat → Prompt → Website → Community Visit → Demo with MCP → Interview)
+- **Literature Review:** Completed (Context Graphs)
+
+## 3. Current AI Audit Scores (${totalScore} / 15)
+${AUDIT_DIMENSIONS.map((d, i) => `- **${d.label}:** ${SCORE_LABELS[currentAuditScores[i]]}`).join('\n')}
+
+## 4. Key Themes & Ideas (Level 4 Meta-Meta Pillars)
+1. Concise comparisons clarify options, and relevant evidence builds trust in AI.
+2. Users value guidance, workflow fit, and control over key actions.
+3. Users compare product fit, cost, and time to value before making a decision.
+4. Concrete use cases help AI identify products that fit users' needs.
+
+## 5. Affinity Data Bank Notes (${AFFINITY_NOTES.length} Total)
+${AFFINITY_NOTES.map(n => `- **[${n.id} | ${n.source} | ${n.theme}]** ${n.text}`).join('\n')}
+`;
+      document.getElementById('export-markdown').value = md;
+    }
+
+    function copyExportBrief() {
+      const textarea = document.getElementById('export-markdown');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Markdown brief copied to clipboard');
+      } catch (err) {
+        showToast('Please select and copy the text manually');
+      }
+    }
+
+    function downloadExportBrief() {
+      const content = document.getElementById('export-markdown').value;
+      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Team-Lemonade-SI500-Research-Brief.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded Team-Lemonade-SI500-Research-Brief.md');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
